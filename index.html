@@ -1,0 +1,1062 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>NagarSeva — NGO & Public Welfare Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+--green:#1D9E75;--green-light:#E1F5EE;--green-dark:#085041;
+--amber:#BA7517;--amber-light:#FAEEDA;
+--blue:#185FA5;--blue-light:#E6F1FB;
+--coral:#D85A30;--coral-light:#FAECE7;
+--purple:#534AB7;--purple-light:#EEEDFE;
+--gray:#5F5E5A;--gray-light:#F1EFE8;
+--red:#A32D2D;--red-light:#FCEBEB;
+--font-display:'Playfair Display',serif;
+--font-body:'DM Sans',sans-serif;
+}
+body{font-family:var(--font-body);background:#f7f9f4;color:#2C2C2A;min-height:100vh;overflow-x:hidden}
+
+/* LANDING */
+#landing{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(135deg,#085041 0%,#1D9E75 50%,#5DCAA5 100%);position:relative;overflow:hidden}
+#landing::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Ccircle cx='30' cy='30' r='4'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")}
+.brand{text-align:center;margin-bottom:3rem;z-index:1}
+.brand h1{font-family:var(--font-display);font-size:3.5rem;color:#fff;letter-spacing:-1px;line-height:1.1}
+.brand p{color:rgba(255,255,255,0.8);font-size:1.1rem;margin-top:0.5rem}
+.login-cards{display:flex;gap:1.5rem;flex-wrap:wrap;justify-content:center;z-index:1}
+.login-card{background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.25);border-radius:16px;padding:2rem 2.5rem;cursor:pointer;transition:all 0.3s;text-align:center;min-width:200px;backdrop-filter:blur(8px)}
+.login-card:hover{background:rgba(255,255,255,0.22);transform:translateY(-4px)}
+.login-card .icon{font-size:2.5rem;margin-bottom:0.75rem}
+.login-card h3{color:#fff;font-size:1.1rem;font-weight:600}
+.login-card p{color:rgba(255,255,255,0.7);font-size:0.85rem;margin-top:0.3rem}
+
+/* SCREENS */
+.screen{display:none;min-height:100vh;flex-direction:column}
+.screen.active{display:flex}
+
+/* TOP NAV */
+.topnav{background:#fff;border-bottom:1px solid #e0e8e4;padding:0.75rem 2rem;display:flex;align-items:center;gap:1rem;position:sticky;top:0;z-index:100}
+.topnav .logo{font-family:var(--font-display);font-size:1.3rem;color:var(--green-dark);font-weight:700}
+.topnav .badge{background:var(--green-light);color:var(--green-dark);font-size:0.75rem;padding:3px 10px;border-radius:20px;font-weight:600}
+.topnav .back-btn{margin-left:auto;background:none;border:1px solid #ccc;border-radius:8px;padding:6px 14px;cursor:pointer;font-family:var(--font-body);font-size:0.85rem;color:var(--gray)}
+.topnav .back-btn:hover{background:var(--gray-light)}
+
+/* SIDEBAR + CONTENT */
+.layout{display:flex;flex:1}
+.sidebar{width:220px;background:#fff;border-right:1px solid #e0e8e4;padding:1.5rem 0;flex-shrink:0}
+.sidebar .nav-item{padding:0.7rem 1.5rem;cursor:pointer;font-size:0.9rem;color:var(--gray);display:flex;align-items:center;gap:0.6rem;transition:all 0.2s;border-left:3px solid transparent}
+.sidebar .nav-item:hover{background:var(--green-light);color:var(--green-dark)}
+.sidebar .nav-item.active{background:var(--green-light);color:var(--green-dark);border-left-color:var(--green);font-weight:600}
+
+.content{flex:1;padding:2rem;overflow-y:auto}
+.page{display:none}
+.page.active{display:block}
+
+/* CARDS */
+.card{background:#fff;border:1px solid #e0e8e4;border-radius:12px;padding:1.5rem;margin-bottom:1.25rem}
+.card h3{font-size:1rem;font-weight:600;margin-bottom:0.75rem;color:#2C2C2A}
+.section-title{font-family:var(--font-display);font-size:1.5rem;color:var(--green-dark);margin-bottom:1.5rem}
+
+/* STATS GRID */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1rem;margin-bottom:1.5rem}
+.stat-card{background:#fff;border:1px solid #e0e8e4;border-radius:10px;padding:1rem;text-align:center}
+.stat-card .num{font-size:1.8rem;font-weight:700;color:var(--green)}
+.stat-card .lbl{font-size:0.78rem;color:var(--gray);margin-top:4px}
+
+/* TABLE */
+table{width:100%;border-collapse:collapse;font-size:0.88rem}
+th{background:var(--green-light);color:var(--green-dark);padding:10px 12px;text-align:left;font-weight:600;font-size:0.82rem}
+td{padding:10px 12px;border-bottom:1px solid #f0f0ec;color:#444}
+tr:hover td{background:#fafdf9}
+
+/* BADGES */
+.badge-sev{display:inline-block;padding:3px 10px;border-radius:20px;font-size:0.75rem;font-weight:600}
+.sev-critical{background:#FCEBEB;color:#A32D2D}
+.sev-high{background:#FAEEDA;color:#BA7517}
+.sev-medium{background:#E6F1FB;color:#185FA5}
+.sev-low{background:#EAF3DE;color:#3B6D11}
+.badge-status{display:inline-block;padding:3px 10px;border-radius:20px;font-size:0.75rem;font-weight:600}
+.status-planning{background:#EEEDFE;color:#534AB7}
+.status-active{background:#E1F5EE;color:#085041}
+.status-completed{background:#EAF3DE;color:#3B6D11}
+.status-merged{background:#FAEEDA;color:#BA7517}
+
+/* FORM */
+.form-group{margin-bottom:1rem}
+.form-group label{display:block;font-size:0.85rem;font-weight:600;color:#444;margin-bottom:0.4rem}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:9px 12px;border:1px solid #ddd;border-radius:8px;font-family:var(--font-body);font-size:0.9rem;outline:none;transition:border 0.2s}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--green)}
+.btn{padding:9px 20px;border-radius:8px;border:none;cursor:pointer;font-family:var(--font-body);font-size:0.9rem;font-weight:600;transition:all 0.2s}
+.btn-primary{background:var(--green);color:#fff}
+.btn-primary:hover{background:var(--green-dark)}
+.btn-secondary{background:#fff;color:var(--gray);border:1px solid #ddd}
+.btn-secondary:hover{background:var(--gray-light)}
+.btn-danger{background:var(--coral-light);color:var(--coral);border:1px solid #f0bfb0}
+.btn-sm{padding:5px 12px;font-size:0.8rem}
+
+/* MAP */
+#map,#ngo-map,#pub-map{height:520px;border-radius:14px;border:1px solid #e0e8e4;margin-bottom:1rem;box-shadow:0 4px 20px rgba(0,0,0,0.08);position:relative;z-index:1}
+
+/* Map Legend */
+.map-legend{position:absolute;bottom:24px;left:14px;z-index:1000;background:rgba(255,255,255,0.96);backdrop-filter:blur(12px);border-radius:12px;padding:14px 18px;box-shadow:0 4px 24px rgba(0,0,0,0.12);border:1px solid rgba(224,232,228,0.7);font-size:0.82rem;min-width:180px;transition:all 0.3s}
+.map-legend h4{font-size:0.78rem;text-transform:uppercase;letter-spacing:0.8px;color:var(--green-dark);margin-bottom:10px;font-weight:700}
+.map-legend .legend-item{display:flex;align-items:center;gap:8px;margin-bottom:7px;color:#444}
+.map-legend .legend-dot{width:14px;height:14px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,0.2);flex-shrink:0}
+.map-legend .legend-diamond{width:12px;height:12px;border-radius:2px;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,0.2);transform:rotate(45deg);flex-shrink:0}
+
+/* Pulse animation for critical markers */
+@keyframes pulse-ring{0%{transform:scale(1);opacity:0.6}100%{transform:scale(2.5);opacity:0}}
+.marker-pulse{position:relative}
+.marker-pulse::after{content:'';position:absolute;inset:-4px;border-radius:50%;background:inherit;animation:pulse-ring 2s ease-out infinite;opacity:0}
+
+/* Map popup custom styling */
+.leaflet-popup-content-wrapper{border-radius:12px !important;box-shadow:0 8px 32px rgba(0,0,0,0.15) !important;border:1px solid rgba(224,232,228,0.5) !important;padding:0 !important;overflow:hidden}
+.leaflet-popup-content{margin:0 !important;min-width:220px}
+.leaflet-popup-tip{box-shadow:0 4px 12px rgba(0,0,0,0.1) !important}
+.popup-card{padding:0}
+.popup-header{padding:12px 16px;color:#fff;font-weight:700;font-size:0.92rem;letter-spacing:-0.2px}
+.popup-body{padding:12px 16px;font-size:0.84rem;color:#444;line-height:1.6}
+.popup-body .popup-row{display:flex;justify-content:space-between;margin-bottom:4px}
+.popup-body .popup-label{color:var(--gray);font-size:0.78rem}
+.popup-body .popup-value{font-weight:600;color:#2C2C2A;font-size:0.84rem}
+.popup-progress{margin-top:8px}
+.popup-progress .progress-wrap{height:6px;margin-top:4px}
+
+/* Map controls styling */
+.leaflet-control-zoom a{border-radius:8px !important;width:32px !important;height:32px !important;line-height:32px !important;font-size:16px !important;box-shadow:0 2px 8px rgba(0,0,0,0.1) !important;border:1px solid rgba(224,232,228,0.5) !important}
+.leaflet-control-zoom{border:none !important;border-radius:10px !important;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,0.12) !important}
+
+/* Map toolbar */
+.map-toolbar{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.map-toolbar .map-filter{padding:6px 14px;border-radius:20px;border:1px solid #e0e8e4;background:#fff;font-family:var(--font-body);font-size:0.82rem;cursor:pointer;transition:all 0.2s;color:var(--gray);font-weight:500}
+.map-toolbar .map-filter:hover{border-color:var(--green);color:var(--green-dark)}
+.map-toolbar .map-filter.active{background:var(--green);color:#fff;border-color:var(--green)}
+
+/* LOGIN FORM */
+.auth-box{background:#fff;border-radius:16px;padding:2.5rem;max-width:420px;margin:0 auto;border:1px solid #e0e8e4;box-shadow:0 4px 24px rgba(0,0,0,0.06)}
+.auth-box h2{font-family:var(--font-display);font-size:1.8rem;color:var(--green-dark);margin-bottom:0.3rem}
+.auth-box p{color:var(--gray);font-size:0.9rem;margin-bottom:1.5rem}
+.auth-tabs{display:flex;gap:0;margin-bottom:1.5rem;border:1px solid #ddd;border-radius:8px;overflow:hidden}
+.auth-tab{flex:1;padding:9px;text-align:center;cursor:pointer;font-size:0.88rem;background:#fff;color:var(--gray);transition:all 0.2s;font-weight:500}
+.auth-tab.active{background:var(--green);color:#fff}
+
+/* PROGRESS BAR */
+.progress-wrap{background:#eee;border-radius:20px;height:10px;overflow:hidden;margin-top:6px}
+.progress-bar{height:100%;border-radius:20px;transition:width 0.5s}
+.progress-green{background:var(--green)}
+.progress-amber{background:var(--amber)}
+
+/* RANK BADGE */
+.rank{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;font-size:0.8rem;font-weight:700}
+.rank-1{background:#FFD700;color:#7a5900}
+.rank-2{background:#C0C0C0;color:#444}
+.rank-3{background:#cd7f32;color:#fff}
+.rank-n{background:var(--gray-light);color:var(--gray)}
+
+/* PROBLEM CARD */
+.problem-card{background:#fff;border:1px solid #e0e8e4;border-radius:10px;padding:1rem 1.25rem;margin-bottom:1rem;display:flex;gap:1rem;align-items:flex-start}
+.problem-card .meta{flex:1}
+.problem-card .title{font-weight:600;font-size:0.95rem;margin-bottom:4px}
+.problem-card .sub{font-size:0.82rem;color:var(--gray)}
+.problem-card .actions{display:flex;gap:0.5rem;flex-shrink:0;align-items:center}
+
+/* REMARK */
+.remark{background:var(--green-light);border-left:3px solid var(--green);border-radius:0 8px 8px 0;padding:0.75rem 1rem;margin-bottom:0.75rem}
+.remark .author{font-size:0.78rem;color:var(--green-dark);font-weight:600}
+.remark .text{font-size:0.88rem;color:#333;margin-top:3px}
+
+/* NGO CARD */
+.ngo-chip{display:inline-flex;align-items:center;gap:6px;background:var(--green-light);border-radius:20px;padding:5px 12px;font-size:0.82rem;color:var(--green-dark);font-weight:500;margin:4px}
+
+/* TIMELINE */
+.timeline{position:relative;padding-left:24px}
+.timeline::before{content:'';position:absolute;left:8px;top:0;bottom:0;width:2px;background:#e0e8e4}
+.tl-item{position:relative;margin-bottom:1.25rem}
+.tl-item::before{content:'';position:absolute;left:-20px;top:4px;width:12px;height:12px;border-radius:50%;border:2px solid var(--green);background:#fff}
+.tl-item.done::before{background:var(--green)}
+.tl-date{font-size:0.75rem;color:var(--gray);margin-bottom:3px}
+.tl-text{font-size:0.88rem;color:#333}
+
+/* RESPONSIVE */
+@media(max-width:640px){
+  .login-cards{flex-direction:column;align-items:center}
+  .layout{flex-direction:column}
+  .sidebar{width:100%;border-right:none;border-bottom:1px solid #e0e8e4;padding:0.5rem 0;display:flex;overflow-x:auto}
+  .sidebar .nav-item{white-space:nowrap;border-left:none;border-bottom:3px solid transparent}
+  .sidebar .nav-item.active{border-left:none;border-bottom-color:var(--green)}
+  .brand h1{font-size:2.2rem}
+}
+
+/* UPLOAD */
+.upload-area{border:2px dashed #b0d8c8;border-radius:10px;padding:2rem;text-align:center;cursor:pointer;color:var(--gray);font-size:0.88rem;background:var(--green-light);transition:all 0.2s}
+.upload-area:hover{border-color:var(--green)}
+
+/* SEVERITY METER */
+.sev-meter{display:flex;gap:4px;align-items:center}
+.sev-dot{width:10px;height:10px;border-radius:50%}
+
+.tag{display:inline-block;background:var(--gray-light);color:var(--gray);padding:2px 8px;border-radius:12px;font-size:0.75rem;margin:2px}
+</style>
+</head>
+<body>
+
+<!-- LANDING -->
+<div id="landing">
+  <div class="brand">
+    <h1>NagarSeva</h1>
+    <p>NGO & Public Welfare Portal — Empowering Communities Together</p>
+  </div>
+  <div class="login-cards">
+    <div class="login-card" onclick="showLogin('admin')">
+      <div class="icon">🛡️</div>
+      <h3>Admin</h3>
+      <p>Full system access</p>
+    </div>
+    <div class="login-card" onclick="showLogin('ngo')">
+      <div class="icon">🌿</div>
+      <h3>NGO Login</h3>
+      <p>Register & manage surveys</p>
+    </div>
+    <div class="login-card" onclick="showLogin('public')">
+      <div class="icon">🙋</div>
+      <h3>Public Login</h3>
+      <p>Track & give feedback</p>
+    </div>
+  </div>
+</div>
+
+<!-- AUTH SCREEN -->
+<div id="auth-screen" class="screen" style="background:linear-gradient(135deg,#E1F5EE,#fff);align-items:center;justify-content:center;padding:2rem">
+  <div class="auth-box" id="auth-box">
+    <!-- dynamic -->
+  </div>
+</div>
+
+<!-- ADMIN SCREEN -->
+<div id="admin-screen" class="screen">
+  <div class="topnav">
+    <span class="logo">NagarSeva</span>
+    <span class="badge">ADMIN</span>
+    <button class="back-btn" onclick="goHome()">← Logout</button>
+  </div>
+  <div class="layout">
+    <div class="sidebar" id="admin-sidebar">
+      <div class="nav-item active" onclick="adminPage('dashboard')" data-p="dashboard">📊 Dashboard</div>
+      <div class="nav-item" onclick="adminPage('ngos')" data-p="ngos">🌿 NGOs</div>
+      <div class="nav-item" onclick="adminPage('problems')" data-p="problems">🔴 Problems</div>
+      <div class="nav-item" onclick="adminPage('map')" data-p="map">🗺️ Map View</div>
+      <div class="nav-item" onclick="adminPage('public')" data-p="public">🙋 Public Users</div>
+    </div>
+    <div class="content">
+      <!-- Dashboard -->
+      <div class="page active" id="admin-dashboard">
+        <div class="section-title">Admin Dashboard</div>
+        <div class="stats-grid">
+          <div class="stat-card"><div class="num">5</div><div class="lbl">Active NGOs</div></div>
+          <div class="stat-card"><div class="num">12</div><div class="lbl">Problems Logged</div></div>
+          <div class="stat-card"><div class="num">3</div><div class="lbl">Merged Issues</div></div>
+          <div class="stat-card"><div class="num">847</div><div class="lbl">Public Users</div></div>
+          <div class="stat-card"><div class="num">₹46L</div><div class="lbl">Est. Budget</div></div>
+        </div>
+        <div class="card">
+          <h3>🔴 Top Critical Problems (by Severity Rank)</h3>
+          <table>
+            <tr><th>#</th><th>Problem</th><th>Zone</th><th>NGO's Reporting</th><th>Severity</th><th>Status</th></tr>
+            <tr>
+              <td><span class="rank rank-1">1</span></td>
+              <td>Contaminated Water Supply</td><td>Zone A - Gandhipuram</td>
+              <td><span class="tag">GreenEarth</span><span class="tag">RuralAid</span></td>
+              <td><span class="badge-sev sev-critical">Critical</span></td>
+              <td><span class="badge-status status-active">Active</span></td>
+            </tr>
+            <tr>
+              <td><span class="rank rank-2">2</span></td>
+              <td>Broken Road Infrastructure</td><td>Zone B - RS Puram</td>
+              <td><span class="tag">UrbanCare</span></td>
+              <td><span class="badge-sev sev-high">High</span></td>
+              <td><span class="badge-status status-planning">Planning</span></td>
+            </tr>
+            <tr>
+              <td><span class="rank rank-3">3</span></td>
+              <td>Illegal Waste Dumping</td><td>Zone C - Saibaba Colony</td>
+              <td><span class="tag">GreenEarth</span><span class="tag">EcoMission</span><span class="tag">CivicHope</span></td>
+              <td><span class="badge-sev sev-high">High</span></td>
+              <td><span class="badge-status status-merged">Merged</span></td>
+            </tr>
+            <tr>
+              <td><span class="rank rank-n">4</span></td>
+              <td>Open Sewage Lines</td><td>Zone A - Singanallur</td>
+              <td><span class="tag">RuralAid</span></td>
+              <td><span class="badge-sev sev-medium">Medium</span></td>
+              <td><span class="badge-status status-planning">Planning</span></td>
+            </tr>
+            <tr>
+              <td><span class="rank rank-n">5</span></td>
+              <td>No Street Lighting</td><td>Zone D - Peelamedu</td>
+              <td><span class="tag">UrbanCare</span><span class="tag">CivicHope</span></td>
+              <td><span class="badge-sev sev-medium">Medium</span></td>
+              <td><span class="badge-status status-active">Active</span></td>
+            </tr>
+          </table>
+        </div>
+        <div class="card">
+          <h3>📈 NGO Activity Summary</h3>
+          <table>
+            <tr><th>NGO</th><th>Zone</th><th>Problems Taken</th><th>Budget (₹ L)</th><th>Staff</th><th>Completion %</th></tr>
+            <tr><td>GreenEarth Foundation</td><td>A,C</td><td>3</td><td>12</td><td>8</td><td><div class="progress-wrap"><div class="progress-bar progress-green" style="width:65%"></div></div></td></tr>
+            <tr><td>RuralAid Society</td><td>A,B</td><td>2</td><td>8</td><td>5</td><td><div class="progress-wrap"><div class="progress-bar progress-green" style="width:40%"></div></div></td></tr>
+            <tr><td>UrbanCare Trust</td><td>B,D</td><td>2</td><td>15</td><td>12</td><td><div class="progress-wrap"><div class="progress-bar progress-amber" style="width:20%"></div></div></td></tr>
+            <tr><td>EcoMission India</td><td>C</td><td>1</td><td>6</td><td>4</td><td><div class="progress-wrap"><div class="progress-bar progress-green" style="width:80%"></div></div></td></tr>
+            <tr><td>CivicHope Org</td><td>C,D</td><td>2</td><td>5</td><td>3</td><td><div class="progress-wrap"><div class="progress-bar progress-amber" style="width:30%"></div></div></td></tr>
+          </table>
+        </div>
+      </div>
+      <!-- NGOs Page -->
+      <div class="page" id="admin-ngos">
+        <div class="section-title">Registered NGOs</div>
+        <div id="admin-ngo-list"></div>
+      </div>
+      <!-- Problems Page -->
+      <div class="page" id="admin-problems">
+        <div class="section-title">All Problems — Ranked by Severity</div>
+        <div id="admin-problem-list"></div>
+      </div>
+      <!-- Map Page -->
+      <div class="page" id="admin-map">
+        <div class="section-title">NGO & Problem Locations</div>
+        <div class="map-toolbar">
+          <button class="map-filter active" onclick="toggleMapLayer('all',this)" id="filter-all">🗺️ All</button>
+          <button class="map-filter" onclick="toggleMapLayer('ngos',this)" id="filter-ngos">🌿 NGOs Only</button>
+          <button class="map-filter" onclick="toggleMapLayer('problems',this)" id="filter-problems">🔴 Problems Only</button>
+          <button class="map-filter" onclick="toggleMapLayer('critical',this)" id="filter-critical">🚨 Critical Only</button>
+          <button class="map-filter" onclick="toggleMapLayer('zones',this)" id="filter-zones">📍 Impact Zones</button>
+        </div>
+        <div style="position:relative">
+          <div id="map"></div>
+          <div class="map-legend" id="map-legend">
+            <h4>Map Legend</h4>
+            <div class="legend-item"><div class="legend-dot" style="background:#1D9E75"></div> NGO Office</div>
+            <div class="legend-item"><div class="legend-diamond" style="background:#A32D2D"></div> Critical Issue</div>
+            <div class="legend-item"><div class="legend-diamond" style="background:#BA7517"></div> High Severity</div>
+            <div class="legend-item"><div class="legend-diamond" style="background:#185FA5"></div> Medium Severity</div>
+            <div class="legend-item" style="margin-top:8px;padding-top:8px;border-top:1px solid #eee"><div style="width:14px;height:14px;border-radius:50%;background:rgba(163,45,45,0.15);border:2px solid rgba(163,45,45,0.3);flex-shrink:0"></div> Impact Radius</div>
+          </div>
+        </div>
+      </div>
+      <!-- Public Page -->
+      <div class="page" id="admin-public">
+        <div class="section-title">Public Users</div>
+        <div class="card">
+          <table>
+            <tr><th>Name</th><th>Email</th><th>Mobile</th><th>Zone</th><th>Remarks Given</th></tr>
+            <tr><td>Karthik Rajan</td><td>karthik@gmail.com</td><td>9876500001</td><td>Zone A</td><td>3</td></tr>
+            <tr><td>Priya Suresh</td><td>priya.s@yahoo.com</td><td>9876500002</td><td>Zone B</td><td>1</td></tr>
+            <tr><td>Mohammed Irfan</td><td>m.irfan@gmail.com</td><td>9876500003</td><td>Zone C</td><td>5</td></tr>
+            <tr><td>Lakshmi Devi</td><td>lakshmi.d@mail.com</td><td>9876500004</td><td>Zone A</td><td>2</td></tr>
+            <tr><td>Arun Kumar</td><td>arun.k@gmail.com</td><td>9876500005</td><td>Zone D</td><td>0</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- NGO SCREEN -->
+<div id="ngo-screen" class="screen">
+  <div class="topnav">
+    <span class="logo">NagarSeva</span>
+    <span class="badge" style="background:#EEEDFE;color:#534AB7">NGO</span>
+    <button class="back-btn" onclick="goHome()">← Logout</button>
+  </div>
+  <div class="layout">
+    <div class="sidebar" id="ngo-sidebar">
+      <div class="nav-item active" onclick="ngoPage('ngodash')" data-p="ngodash">📊 My Dashboard</div>
+      <div class="nav-item" onclick="ngoPage('survey')" data-p="survey">📋 Log Problem</div>
+      <div class="nav-item" onclick="ngoPage('zone-probs')" data-p="zone-probs">🗂️ Zone Problems</div>
+      <div class="nav-item" onclick="ngoPage('ngomap')" data-p="ngomap">🗺️ Map</div>
+      <div class="nav-item" onclick="ngoPage('manpower')" data-p="manpower">👥 My Team</div>
+    </div>
+    <div class="content">
+      <div class="page active" id="ngo-ngodash">
+        <div class="section-title">GreenEarth Foundation — Dashboard</div>
+        <div class="stats-grid">
+          <div class="stat-card"><div class="num">3</div><div class="lbl">Problems Assigned</div></div>
+          <div class="stat-card"><div class="num">8</div><div class="lbl">Staff Members</div></div>
+          <div class="stat-card"><div class="num">₹12L</div><div class="lbl">Budget</div></div>
+          <div class="stat-card"><div class="num">65%</div><div class="lbl">Avg. Completion</div></div>
+        </div>
+        <div class="card">
+          <h3>Assigned Problems & Progress</h3>
+          <div class="problem-card">
+            <div><span class="rank rank-1">1</span></div>
+            <div class="meta">
+              <div class="title">Contaminated Water Supply <span class="badge-sev sev-critical">Critical</span></div>
+              <div class="sub">Zone A - Gandhipuram &nbsp;|&nbsp; Est. ₹4.5L &nbsp;|&nbsp; Due: 15 Jun 2025</div>
+              <div class="progress-wrap" style="margin-top:8px"><div class="progress-bar progress-green" style="width:65%"></div></div>
+              <div style="font-size:0.78rem;color:var(--gray);margin-top:3px">65% complete</div>
+            </div>
+            <div class="actions"><span class="badge-status status-active">Active</span></div>
+          </div>
+          <div class="problem-card">
+            <div><span class="rank rank-3">3</span></div>
+            <div class="meta">
+              <div class="title">Illegal Waste Dumping <span class="badge-sev sev-high">High</span></div>
+              <div class="sub">Zone C - Saibaba Colony &nbsp;|&nbsp; Est. ₹2.1L &nbsp;|&nbsp; Due: 1 Jul 2025</div>
+              <div class="progress-wrap" style="margin-top:8px"><div class="progress-bar progress-amber" style="width:30%"></div></div>
+              <div style="font-size:0.78rem;color:var(--gray);margin-top:3px">30% complete (merged issue)</div>
+            </div>
+            <div class="actions"><span class="badge-status status-merged">Merged</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>💬 Recent Public Remarks</h3>
+          <div class="remark"><div class="author">Karthik Rajan — Zone A</div><div class="text">Water is still brownish near Gandhipuram 4th street. Please expedite!</div></div>
+          <div class="remark"><div class="author">Mohammed Irfan — Zone C</div><div class="text">The waste pile near the school has been reduced, good progress by GreenEarth team.</div></div>
+        </div>
+      </div>
+      <!-- Log Problem -->
+      <div class="page" id="ngo-survey">
+        <div class="section-title">Log a New Problem</div>
+        <div class="card">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+            <div class="form-group">
+              <label>Problem Title</label>
+              <input type="text" id="prob-title" placeholder="e.g. Broken Road"/>
+            </div>
+            <div class="form-group">
+              <label>Zone / Area</label>
+              <select id="prob-zone">
+                <option>Zone A - Gandhipuram</option>
+                <option>Zone B - RS Puram</option>
+                <option>Zone C - Saibaba Colony</option>
+                <option>Zone D - Peelamedu</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Severity</label>
+              <select id="prob-sev">
+                <option>Critical</option>
+                <option>High</option>
+                <option>Medium</option>
+                <option>Low</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Estimated Cost (₹ Lakhs)</label>
+              <input type="number" id="prob-cost" placeholder="e.g. 3.5"/>
+            </div>
+            <div class="form-group">
+              <label>Tentative Completion Date</label>
+              <input type="date" id="prob-date"/>
+            </div>
+            <div class="form-group">
+              <label>Reported By (Staff)</label>
+              <select id="prob-staff">
+                <option>Anitha Ramesh</option>
+                <option>Suresh Babu</option>
+                <option>Kavitha M</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Problem Description</label>
+            <textarea rows="3" placeholder="Describe the issue in detail..."></textarea>
+          </div>
+          <button class="btn btn-primary" onclick="logProblem()">Submit Problem Report</button>
+          <div id="prob-msg" style="margin-top:0.75rem;font-size:0.88rem;color:var(--green)"></div>
+        </div>
+      </div>
+      <!-- Zone Problems -->
+      <div class="page" id="ngo-zone-probs">
+        <div class="section-title">Zone Problems — All NGOs</div>
+        <div class="card" style="background:var(--green-light);border-color:#b0d8c8">
+          <p style="font-size:0.88rem;color:var(--green-dark)">🔔 Problems reported by <strong>2+ staff members</strong> across NGOs are automatically merged. Select problems based on your NGO's capacity.</p>
+        </div>
+        <div id="zone-prob-list"></div>
+      </div>
+      <!-- NGO Map -->
+      <div class="page" id="ngo-ngomap">
+        <div class="section-title">Survey Area Map</div>
+        <div style="position:relative">
+          <div id="ngo-map"></div>
+          <div class="map-legend">
+            <h4>Survey Map</h4>
+            <div class="legend-item"><div class="legend-dot" style="background:#1D9E75"></div> NGO Office</div>
+            <div class="legend-item"><div class="legend-diamond" style="background:#A32D2D"></div> Critical</div>
+            <div class="legend-item"><div class="legend-diamond" style="background:#BA7517"></div> High</div>
+            <div class="legend-item"><div class="legend-diamond" style="background:#185FA5"></div> Medium</div>
+          </div>
+        </div>
+      </div>
+      <!-- Manpower -->
+      <div class="page" id="ngo-manpower">
+        <div class="section-title">Team Members</div>
+        <div class="card">
+          <table>
+            <tr><th>Photo</th><th>Name</th><th>Role</th><th>Mobile</th><th>Email</th></tr>
+            <tr>
+              <td><div style="width:36px;height:36px;border-radius:50%;background:var(--green-light);color:var(--green-dark);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.85rem">AR</div></td>
+              <td>Anitha Ramesh</td><td>Field Coordinator</td><td>9843100001</td><td>anitha@greenearth.org</td>
+            </tr>
+            <tr>
+              <td><div style="width:36px;height:36px;border-radius:50%;background:#EEEDFE;color:#534AB7;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.85rem">SB</div></td>
+              <td>Suresh Babu</td><td>Survey Officer</td><td>9843100002</td><td>suresh@greenearth.org</td>
+            </tr>
+            <tr>
+              <td><div style="width:36px;height:36px;border-radius:50%;background:#FAEEDA;color:#BA7517;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.85rem">KM</div></td>
+              <td>Kavitha M</td><td>Data Analyst</td><td>9843100003</td><td>kavitha@greenearth.org</td>
+            </tr>
+            <tr>
+              <td><div style="width:36px;height:36px;border-radius:50%;background:var(--coral-light);color:var(--coral);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.85rem">RP</div></td>
+              <td>Ramesh Pillai</td><td>Field Worker</td><td>9843100004</td><td>ramesh@greenearth.org</td>
+            </tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PUBLIC SCREEN -->
+<div id="public-screen" class="screen">
+  <div class="topnav">
+    <span class="logo">NagarSeva</span>
+    <span class="badge" style="background:#E6F1FB;color:#185FA5">PUBLIC</span>
+    <button class="back-btn" onclick="goHome()">← Logout</button>
+  </div>
+  <div class="layout">
+    <div class="sidebar">
+      <div class="nav-item active" onclick="pubPage('pubtrack')" data-p="pubtrack">📍 Track Problems</div>
+      <div class="nav-item" onclick="pubPage('pubremark')" data-p="pubremark">💬 Give Remarks</div>
+      <div class="nav-item" onclick="pubPage('pubmap')" data-p="pubmap">🗺️ Map View</div>
+    </div>
+    <div class="content">
+      <!-- Track -->
+      <div class="page active" id="public-pubtrack">
+        <div class="section-title">Problem Tracker — Your Area</div>
+        <div class="card" style="background:#E6F1FB;border-color:#b5d4f4">
+          <p style="font-size:0.88rem;color:#185FA5">Logged in as: <strong>Karthik Rajan</strong> — Zone A, Coimbatore</p>
+        </div>
+        <div id="pub-prob-list"></div>
+      </div>
+      <!-- Remarks -->
+      <div class="page" id="public-pubremark">
+        <div class="section-title">Give Feedback to NGOs</div>
+        <div id="remark-list"></div>
+        <div class="card">
+          <h3>Post a New Remark</h3>
+          <div class="form-group">
+            <label>Select Problem</label>
+            <select id="rem-prob">
+              <option>Contaminated Water Supply</option>
+              <option>Illegal Waste Dumping</option>
+              <option>Broken Road Infrastructure</option>
+              <option>No Street Lighting</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Rating</label>
+            <select id="rem-rating">
+              <option>⭐⭐⭐⭐⭐ Excellent</option>
+              <option>⭐⭐⭐⭐ Good</option>
+              <option>⭐⭐⭐ Average</option>
+              <option>⭐⭐ Poor</option>
+              <option>⭐ Very Poor</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Your Remark</label>
+            <textarea rows="3" id="rem-text" placeholder="Share your feedback..."></textarea>
+          </div>
+          <button class="btn btn-primary" onclick="submitRemark()">Submit Remark</button>
+          <div id="rem-msg" style="margin-top:0.75rem;font-size:0.88rem;color:var(--green)"></div>
+        </div>
+      </div>
+      <!-- Public Map -->
+      <div class="page" id="public-pubmap">
+        <div class="section-title">NGO Activity Map — Your Area</div>
+        <div class="card" style="background:#E6F1FB;border-color:#b5d4f4;margin-bottom:12px">
+          <p style="font-size:0.85rem;color:#185FA5">📍 Showing welfare activities near <strong>Zone A, Coimbatore</strong>. Click markers for details.</p>
+        </div>
+        <div style="position:relative">
+          <div id="pub-map"></div>
+          <div class="map-legend">
+            <h4>Activity Map</h4>
+            <div class="legend-item"><div class="legend-dot" style="background:#1D9E75"></div> NGO Location</div>
+            <div class="legend-item"><div class="legend-diamond" style="background:#A32D2D"></div> Critical</div>
+            <div class="legend-item"><div class="legend-diamond" style="background:#BA7517"></div> High</div>
+            <div class="legend-item"><div class="legend-diamond" style="background:#185FA5"></div> Medium</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const NGOS=[
+  {id:1,name:"GreenEarth Foundation",zone:"Zone A & C",reg:"NGO/TN/2018/001234",lat:11.0168,lng:76.9558,staff:8,budget:12,problems:3,completion:65,color:"#1D9E75"},
+  {id:2,name:"RuralAid Society",zone:"Zone A & B",reg:"NGO/TN/2019/005678",lat:11.0200,lng:76.9400,staff:5,budget:8,problems:2,completion:40,color:"#534AB7"},
+  {id:3,name:"UrbanCare Trust",zone:"Zone B & D",reg:"NGO/TN/2017/002345",lat:11.0050,lng:76.9620,staff:12,budget:15,problems:2,completion:20,color:"#D85A30"},
+  {id:4,name:"EcoMission India",zone:"Zone C",reg:"NGO/TN/2020/009012",lat:11.0280,lng:76.9500,staff:4,budget:6,problems:1,completion:80,color:"#BA7517"},
+  {id:5,name:"CivicHope Org",zone:"Zone C & D",reg:"NGO/TN/2021/003456",lat:11.0120,lng:76.9700,staff:3,budget:5,problems:2,completion:30,color:"#185FA5"}
+];
+const PROBLEMS=[
+  {id:1,title:"Contaminated Water Supply",zone:"Zone A - Gandhipuram",sev:"Critical",sevRank:1,status:"Active",cost:4.5,dueDate:"2025-06-15",ngos:["GreenEarth Foundation","RuralAid Society"],merged:true,progress:65,lat:11.0180,lng:76.9580,lat2:11.019,lng2:76.96,remarks:["Water is still brownish near 4th street.","Supply disrupted for 3 days now!"]},
+  {id:2,title:"Broken Road Infrastructure",zone:"Zone B - RS Puram",sev:"High",sevRank:2,status:"Planning",cost:3.2,dueDate:"2025-07-10",ngos:["UrbanCare Trust"],merged:false,progress:10,lat:11.0060,lng:76.9640,lat2:null,lng2:null,remarks:["Potholes causing accidents near school."]},
+  {id:3,title:"Illegal Waste Dumping",zone:"Zone C - Saibaba Colony",sev:"High",sevRank:3,status:"Merged",cost:2.1,dueDate:"2025-07-01",ngos:["GreenEarth Foundation","EcoMission India","CivicHope Org"],merged:true,progress:30,lat:11.0290,lng:76.9510,lat2:11.03,lng2:76.952,remarks:["Garbage pile near bus stand growing daily.","Children playing near the dump — very dangerous!"]},
+  {id:4,title:"Open Sewage Lines",zone:"Zone A - Singanallur",sev:"Medium",sevRank:4,status:"Planning",cost:5.0,dueDate:"2025-08-01",ngos:["RuralAid Society"],merged:false,progress:5,lat:11.0130,lng:76.9560,lat2:null,lng2:null,remarks:[]},
+  {id:5,title:"No Street Lighting",zone:"Zone D - Peelamedu",sev:"Medium",sevRank:5,status:"Active",cost:1.8,dueDate:"2025-06-30",ngos:["UrbanCare Trust","CivicHope Org"],merged:true,progress:45,lat:11.0110,lng:76.9720,lat2:11.012,lng2:76.973,remarks:["Women feel unsafe walking at night."]}
+];
+
+let currentLogin='';
+let mapsInit={};
+
+function goHome(){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('landing').style.display='flex';
+}
+
+function showLogin(type){
+  currentLogin=type;
+  document.getElementById('landing').style.display='none';
+  document.getElementById('auth-screen').classList.add('active');
+  renderAuth(type);
+}
+
+function renderAuth(type){
+  const box=document.getElementById('auth-box');
+  if(type==='admin'){
+    box.innerHTML=`
+      <h2>Admin Access</h2>
+      <p>Enter your credentials to continue</p>
+      <div class="form-group"><label>Username</label><input type="text" value="admin" id="a-user"/></div>
+      <div class="form-group"><label>Password</label><input type="password" value="admin123" id="a-pass"/></div>
+      <button class="btn btn-primary" style="width:100%;margin-top:0.5rem" onclick="doLogin('admin')">Login as Admin</button>
+    `;
+  } else if(type==='ngo'){
+    box.innerHTML=`
+      <h2>NGO Portal</h2>
+      <p>Sign in or register your NGO</p>
+      <div class="auth-tabs">
+        <div class="auth-tab active" id="tab-signin" onclick="switchTab('signin')">Sign In</div>
+        <div class="auth-tab" id="tab-signup" onclick="switchTab('signup')">Sign Up</div>
+      </div>
+      <div id="ngo-signin">
+        <div class="form-group"><label>Registered Email</label><input type="email" placeholder="ngo@example.org"/></div>
+        <div class="form-group"><label>Password</label><input type="password" placeholder="••••••••"/></div>
+        <button class="btn btn-primary" style="width:100%" onclick="doLogin('ngo')">Sign In</button>
+      </div>
+      <div id="ngo-signup" style="display:none">
+        <div class="form-group"><label>Select Govt. Authorized NGO</label>
+          <select>
+            <option>-- Select NGO --</option>
+            <option>GreenEarth Foundation (NGO/TN/2018/001234)</option>
+            <option>RuralAid Society (NGO/TN/2019/005678)</option>
+            <option>UrbanCare Trust (NGO/TN/2017/002345)</option>
+            <option>EcoMission India (NGO/TN/2020/009012)</option>
+            <option>CivicHope Org (NGO/TN/2021/003456)</option>
+            <option>Helping Hands NGO (NGO/TN/2022/007890)</option>
+            <option>Jan Seva Trust (NGO/TN/2016/004321)</option>
+          </select>
+        </div>
+        <div class="upload-area" onclick="alert('Photo upload simulation — in production this opens file picker')">
+          📷 Upload Office Photos<br><span style="font-size:0.78rem;color:#aaa">Click to upload (JPG, PNG, max 5MB each)</span>
+        </div>
+        <div style="margin-top:1rem">
+          <div style="font-size:0.88rem;font-weight:600;color:#444;margin-bottom:0.5rem">Staff / Manpower Details</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem">
+            <div class="form-group" style="margin-bottom:0"><label>Name</label><input placeholder="Full name"/></div>
+            <div class="form-group" style="margin-bottom:0"><label>Mobile</label><input placeholder="10-digit"/></div>
+            <div class="form-group" style="margin-bottom:0"><label>Email</label><input placeholder="email@ngo.org"/></div>
+            <div class="form-group" style="margin-bottom:0"><label>Role</label><input placeholder="e.g. Field Worker"/></div>
+          </div>
+          <button class="btn btn-secondary btn-sm" style="margin-top:0.5rem">+ Add Another Staff</button>
+        </div>
+        <button class="btn btn-primary" style="width:100%;margin-top:1rem" onclick="doLogin('ngo')">Register NGO</button>
+      </div>
+    `;
+  } else {
+    box.innerHTML=`
+      <h2>Public Login</h2>
+      <p>Track welfare work in your area</p>
+      <div class="form-group"><label>Email ID</label><input type="email" placeholder="you@email.com"/></div>
+      <div class="form-group"><label>Mobile Number</label><input type="tel" placeholder="10-digit mobile"/></div>
+      <button class="btn btn-primary" style="width:100%;margin-top:0.5rem" onclick="doLogin('public')">Continue</button>
+      <p style="text-align:center;font-size:0.8rem;color:var(--gray);margin-top:1rem">No password needed — simple & secure access</p>
+    `;
+  }
+}
+
+function switchTab(t){
+  document.getElementById('tab-signin').classList.toggle('active',t==='signin');
+  document.getElementById('tab-signup').classList.toggle('active',t==='signup');
+  document.getElementById('ngo-signin').style.display=t==='signin'?'block':'none';
+  document.getElementById('ngo-signup').style.display=t==='signup'?'block':'none';
+}
+
+function doLogin(type){
+  document.getElementById('auth-screen').classList.remove('active');
+  if(type==='admin'){
+    document.getElementById('admin-screen').classList.add('active');
+    setTimeout(()=>initMap('map',true),300);
+  } else if(type==='ngo'){
+    document.getElementById('ngo-screen').classList.add('active');
+    renderZoneProbs();
+  } else {
+    document.getElementById('public-screen').classList.add('active');
+    renderPubProbs();
+    renderRemarks();
+  }
+}
+
+function adminPage(p){
+  document.querySelectorAll('#admin-sidebar .nav-item').forEach(n=>n.classList.remove('active'));
+  document.querySelector(`#admin-sidebar [data-p="${p}"]`).classList.add('active');
+  document.querySelectorAll('#admin-screen .page').forEach(pg=>pg.classList.remove('active'));
+  document.getElementById('admin-'+p).classList.add('active');
+  if(p==='map'&&!mapsInit['admin-map']){setTimeout(()=>{initMap('map',true);mapsInit['admin-map']=true;},200);}
+  if(p==='ngos'){renderAdminNgos();}
+  if(p==='problems'){renderAdminProbs();}
+}
+
+function ngoPage(p){
+  document.querySelectorAll('#ngo-sidebar .nav-item').forEach(n=>n.classList.remove('active'));
+  document.querySelector(`#ngo-sidebar [data-p="${p}"]`).classList.add('active');
+  document.querySelectorAll('#ngo-screen .page').forEach(pg=>pg.classList.remove('active'));
+  document.getElementById('ngo-'+p).classList.add('active');
+  if(p==='ngomap'&&!mapsInit['ngo-map']){setTimeout(()=>{initMap('ngo-map',true);mapsInit['ngo-map']=true;},200);}
+}
+
+function pubPage(p){
+  document.querySelectorAll('#public-screen .nav-item').forEach(n=>n.classList.remove('active'));
+  const el=document.querySelector(`#public-screen [data-p="${p}"]`);
+  if(el)el.classList.add('active');
+  document.querySelectorAll('#public-screen .page').forEach(pg=>pg.classList.remove('active'));
+  document.getElementById('public-'+p).classList.add('active');
+  if(p==='pubmap'&&!mapsInit['pub-map']){setTimeout(()=>{initMap('pub-map',false);mapsInit['pub-map']=true;},200);}
+}
+
+// Map instances and layer groups storage
+let mapInstances = {};
+let mapLayers = {};
+
+function createNgoIcon(ngo) {
+  return L.divIcon({
+    html: `<div style="position:relative;display:flex;align-items:center;justify-content:center">
+      <div style="background:${ngo.color};width:18px;height:18px;border-radius:50%;border:2.5px solid white;box-shadow:0 2px 8px rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:center">
+        <span style="color:white;font-size:8px;font-weight:800;line-height:1">${ngo.name.substring(0,1)}</span>
+      </div>
+    </div>`,
+    iconSize: [18, 18],
+    iconAnchor: [9, 9],
+    popupAnchor: [0, -12],
+    className: ''
+  });
+}
+
+function createProblemIcon(problem) {
+  const c = problem.sev === 'Critical' ? '#A32D2D' : problem.sev === 'High' ? '#BA7517' : '#185FA5';
+  const size = problem.sev === 'Critical' ? 16 : 13;
+  const pulseHtml = problem.sev === 'Critical' 
+    ? `<div style="position:absolute;inset:-6px;border-radius:50%;background:${c};animation:pulse-ring 2s ease-out infinite;opacity:0.4"></div>` 
+    : '';
+  return L.divIcon({
+    html: `<div style="position:relative;display:flex;align-items:center;justify-content:center;width:${size+12}px;height:${size+12}px">
+      ${pulseHtml}
+      <div style="background:${c};width:${size}px;height:${size}px;border-radius:3px;border:2.5px solid white;transform:rotate(45deg);box-shadow:0 2px 8px rgba(0,0,0,0.35);position:relative;z-index:2"></div>
+    </div>`,
+    iconSize: [size + 12, size + 12],
+    iconAnchor: [(size + 12) / 2, (size + 12) / 2],
+    popupAnchor: [0, -(size / 2 + 4)],
+    className: ''
+  });
+}
+
+function createNgoPopup(ngo) {
+  return `<div class="popup-card">
+    <div class="popup-header" style="background:${ngo.color}">
+      🌿 ${ngo.name}
+    </div>
+    <div class="popup-body">
+      <div class="popup-row"><span class="popup-label">Zone</span><span class="popup-value">${ngo.zone}</span></div>
+      <div class="popup-row"><span class="popup-label">Registration</span><span class="popup-value" style="font-size:0.76rem">${ngo.reg}</span></div>
+      <div class="popup-row"><span class="popup-label">Staff</span><span class="popup-value">${ngo.staff} members</span></div>
+      <div class="popup-row"><span class="popup-label">Budget</span><span class="popup-value">₹${ngo.budget}L</span></div>
+      <div class="popup-row"><span class="popup-label">Problems</span><span class="popup-value">${ngo.problems} assigned</span></div>
+      <div class="popup-progress">
+        <div class="popup-row"><span class="popup-label">Completion</span><span class="popup-value" style="color:${ngo.completion >= 60 ? 'var(--green)' : 'var(--amber)'}">${ngo.completion}%</span></div>
+        <div class="progress-wrap"><div class="progress-bar ${ngo.completion >= 60 ? 'progress-green' : 'progress-amber'}" style="width:${ngo.completion}%"></div></div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function createProblemPopup(prob) {
+  const c = prob.sev === 'Critical' ? '#A32D2D' : prob.sev === 'High' ? '#BA7517' : '#185FA5';
+  const bgLight = prob.sev === 'Critical' ? '#FCEBEB' : prob.sev === 'High' ? '#FAEEDA' : '#E6F1FB';
+  return `<div class="popup-card">
+    <div class="popup-header" style="background:${c}">
+      ⚠️ ${prob.title}
+    </div>
+    <div class="popup-body">
+      <div style="display:inline-block;padding:2px 8px;border-radius:12px;background:${bgLight};color:${c};font-size:0.75rem;font-weight:600;margin-bottom:8px">${prob.sev} Severity</div>
+      <div class="popup-row"><span class="popup-label">Zone</span><span class="popup-value">${prob.zone}</span></div>
+      <div class="popup-row"><span class="popup-label">Status</span><span class="popup-value">${prob.status}${prob.merged ? ' (Merged)' : ''}</span></div>
+      <div class="popup-row"><span class="popup-label">Est. Cost</span><span class="popup-value">₹${prob.cost}L</span></div>
+      <div class="popup-row"><span class="popup-label">Due Date</span><span class="popup-value">${prob.dueDate}</span></div>
+      <div class="popup-row"><span class="popup-label">NGOs</span><span class="popup-value">${prob.ngos.length}</span></div>
+      <div style="margin-top:6px">${prob.ngos.map(n => `<span style="display:inline-block;background:var(--green-light);color:var(--green-dark);padding:1px 7px;border-radius:10px;font-size:0.72rem;margin:2px;font-weight:500">🌿 ${n}</span>`).join('')}</div>
+      <div class="popup-progress">
+        <div class="popup-row"><span class="popup-label">Progress</span><span class="popup-value" style="color:${prob.progress >= 50 ? 'var(--green)' : 'var(--amber)'}">${prob.progress}%</span></div>
+        <div class="progress-wrap"><div class="progress-bar ${prob.progress >= 50 ? 'progress-green' : 'progress-amber'}" style="width:${prob.progress}%"></div></div>
+      </div>
+      ${prob.remarks.length > 0 ? `<div style="margin-top:10px;padding-top:8px;border-top:1px solid #eee"><div style="font-size:0.75rem;color:var(--gray);margin-bottom:4px">💬 Latest Remark:</div><div style="font-size:0.82rem;color:#333;font-style:italic">"${prob.remarks[0]}"</div></div>` : ''}
+    </div>
+  </div>`;
+}
+
+function initMap(divId, showProbs) {
+  // If map already exists, just invalidate size
+  if (mapInstances[divId]) {
+    mapInstances[divId].invalidateSize();
+    return;
+  }
+
+  const m = L.map(divId, {
+    zoomControl: false,
+    scrollWheelZoom: true
+  }).setView([11.0168, 76.9558], 13);
+
+  // Add zoom control to top-right
+  L.control.zoom({ position: 'topright' }).addTo(m);
+
+  // CartoDB Positron tile layer for a cleaner look
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/">CARTO</a>',
+    subdomains: 'abcd',
+    maxZoom: 19
+  }).addTo(m);
+
+  // Create layer groups
+  const ngoLayer = L.layerGroup();
+  const problemLayer = L.layerGroup();
+  const criticalLayer = L.layerGroup();
+  const zoneLayer = L.layerGroup();
+
+  // Add NGO markers
+  NGOS.forEach(n => {
+    const marker = L.marker([n.lat, n.lng], { icon: createNgoIcon(n) })
+      .bindPopup(createNgoPopup(n), { maxWidth: 280, closeButton: true });
+    ngoLayer.addLayer(marker);
+  });
+
+  // Add Problem markers and zones
+  if (showProbs) {
+    PROBLEMS.forEach(p => {
+      const c = p.sev === 'Critical' ? '#A32D2D' : p.sev === 'High' ? '#BA7517' : '#185FA5';
+      const marker = L.marker([p.lat, p.lng], { icon: createProblemIcon(p) })
+        .bindPopup(createProblemPopup(p), { maxWidth: 300, closeButton: true });
+      problemLayer.addLayer(marker);
+      if (p.sev === 'Critical') criticalLayer.addLayer(marker);
+
+      // Impact zone circles
+      const radius = p.sev === 'Critical' ? 600 : p.sev === 'High' ? 400 : 250;
+      const circle = L.circle([p.lat, p.lng], {
+        radius: radius,
+        color: c,
+        weight: 1.5,
+        opacity: 0.4,
+        fillColor: c,
+        fillOpacity: 0.08,
+        dashArray: '6,4'
+      });
+      zoneLayer.addLayer(circle);
+    });
+  }
+
+  // Add all layers by default
+  ngoLayer.addTo(m);
+  problemLayer.addTo(m);
+
+  // Store references
+  mapInstances[divId] = m;
+  mapLayers[divId] = { ngos: ngoLayer, problems: problemLayer, critical: criticalLayer, zones: zoneLayer };
+
+  // Fix rendering after container becomes visible
+  setTimeout(() => m.invalidateSize(), 100);
+  setTimeout(() => m.invalidateSize(), 400);
+}
+
+// Layer toggle for admin map toolbar
+function toggleMapLayer(filter, btn) {
+  const m = mapInstances['map'];
+  const layers = mapLayers['map'];
+  if (!m || !layers) return;
+
+  // Update active button
+  document.querySelectorAll('.map-toolbar .map-filter').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+
+  // Remove all layers first
+  m.removeLayer(layers.ngos);
+  m.removeLayer(layers.problems);
+  m.removeLayer(layers.critical);
+  m.removeLayer(layers.zones);
+
+  switch(filter) {
+    case 'all':
+      layers.ngos.addTo(m);
+      layers.problems.addTo(m);
+      break;
+    case 'ngos':
+      layers.ngos.addTo(m);
+      break;
+    case 'problems':
+      layers.problems.addTo(m);
+      break;
+    case 'critical':
+      layers.critical.addTo(m);
+      break;
+    case 'zones':
+      layers.ngos.addTo(m);
+      layers.problems.addTo(m);
+      layers.zones.addTo(m);
+      break;
+  }
+}
+
+function renderAdminNgos(){
+  const el=document.getElementById('admin-ngo-list');
+  el.innerHTML=NGOS.map(n=>`
+    <div class="card" style="display:flex;gap:1rem;align-items:center">
+      <div style="width:48px;height:48px;border-radius:50%;background:${n.color}22;color:${n.color};display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1rem;flex-shrink:0">${n.name.substring(0,2).toUpperCase()}</div>
+      <div style="flex:1">
+        <div style="font-weight:600">${n.name}</div>
+        <div style="font-size:0.82rem;color:var(--gray)">${n.zone} &nbsp;|&nbsp; Reg: ${n.reg}</div>
+        <div style="margin-top:6px"><span class="tag">👥 ${n.staff} staff</span><span class="tag">₹${n.budget}L budget</span><span class="tag">📋 ${n.problems} problems</span></div>
+      </div>
+      <div>
+        <div class="progress-wrap" style="width:100px"><div class="progress-bar progress-green" style="width:${n.completion}%"></div></div>
+        <div style="font-size:0.75rem;color:var(--gray);margin-top:3px">${n.completion}% done</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderAdminProbs(){
+  const el=document.getElementById('admin-problem-list');
+  el.innerHTML=PROBLEMS.map(p=>{
+    const sclass=p.sev==='Critical'?'sev-critical':p.sev==='High'?'sev-high':p.sev==='Medium'?'sev-medium':'sev-low';
+    const stclass=p.status==='Active'?'status-active':p.status==='Planning'?'status-planning':p.status==='Completed'?'status-completed':'status-merged';
+    const rankClass=['','rank-1','rank-2','rank-3','rank-n','rank-n'][p.sevRank]||'rank-n';
+    return `<div class="problem-card">
+      <div><span class="rank ${rankClass}">${p.sevRank}</span></div>
+      <div class="meta">
+        <div class="title">${p.title} <span class="badge-sev ${sclass}">${p.sev}</span>${p.merged?'<span class="tag" style="margin-left:6px;background:#FAEEDA;color:#BA7517">Merged</span>':''}</div>
+        <div class="sub">${p.zone} &nbsp;|&nbsp; Est. ₹${p.cost}L &nbsp;|&nbsp; Due: ${p.dueDate}</div>
+        <div style="margin-top:6px">${p.ngos.map(n=>`<span class="ngo-chip">🌿 ${n}</span>`).join('')}</div>
+        <div class="progress-wrap" style="margin-top:8px"><div class="progress-bar progress-green" style="width:${p.progress}%"></div></div>
+        <div style="font-size:0.78rem;color:var(--gray);margin-top:3px">${p.progress}% complete</div>
+      </div>
+      <div class="actions"><span class="badge-status ${stclass}">${p.status}</span></div>
+    </div>`;
+  }).join('');
+}
+
+function renderZoneProbs(){
+  const el=document.getElementById('zone-prob-list');
+  if(!el)return;
+  el.innerHTML=PROBLEMS.map(p=>{
+    const sclass=p.sev==='Critical'?'sev-critical':p.sev==='High'?'sev-high':p.sev==='Medium'?'sev-medium':'sev-low';
+    return `<div class="problem-card">
+      <div><span class="rank ${['','rank-1','rank-2','rank-3','rank-n','rank-n'][p.sevRank]||'rank-n'}">${p.sevRank}</span></div>
+      <div class="meta">
+        <div class="title">${p.title} <span class="badge-sev ${sclass}">${p.sev}</span>${p.merged?'<span class="tag" style="background:#FAEEDA;color:#BA7517;margin-left:4px">Auto-Merged</span>':''}</div>
+        <div class="sub">${p.zone} &nbsp;|&nbsp; Est. ₹${p.cost}L &nbsp;|&nbsp; Reported by ${p.ngos.length} NGO${p.ngos.length>1?'s':''}</div>
+        <div style="margin-top:4px">${p.ngos.map(n=>`<span class="tag">🌿 ${n}</span>`).join('')}</div>
+      </div>
+      <div class="actions"><button class="btn btn-primary btn-sm">Take Up</button></div>
+    </div>`;
+  }).join('');
+}
+
+function renderPubProbs(){
+  const el=document.getElementById('pub-prob-list');
+  if(!el)return;
+  el.innerHTML=PROBLEMS.map(p=>{
+    const sclass=p.sev==='Critical'?'sev-critical':p.sev==='High'?'sev-high':p.sev==='Medium'?'sev-medium':'sev-low';
+    const stclass=p.status==='Active'?'status-active':p.status==='Planning'?'status-planning':'status-merged';
+    return `<div class="card">
+      <div style="display:flex;gap:0.75rem;align-items:flex-start">
+        <span class="rank ${['','rank-1','rank-2','rank-3','rank-n','rank-n'][p.sevRank]||'rank-n'}">${p.sevRank}</span>
+        <div style="flex:1">
+          <div style="font-weight:600;margin-bottom:4px">${p.title} <span class="badge-sev ${sclass}">${p.sev}</span></div>
+          <div style="font-size:0.82rem;color:var(--gray);margin-bottom:8px">${p.zone} &nbsp;|&nbsp; Due: ${p.dueDate} &nbsp;|&nbsp; NGO: ${p.ngos[0]}</div>
+          <div style="font-size:0.82rem;margin-bottom:6px">Progress</div>
+          <div class="progress-wrap"><div class="progress-bar progress-green" style="width:${p.progress}%"></div></div>
+          <div style="font-size:0.75rem;color:var(--gray);margin-top:3px">${p.progress}% complete</div>
+          <div class="timeline" style="margin-top:12px">
+            <div class="tl-item done"><div class="tl-date">Survey Completed</div><div class="tl-text">Problem documented & verified</div></div>
+            <div class="tl-item ${p.progress>15?'done':''}"><div class="tl-date">NGO Assigned</div><div class="tl-text">${p.ngos.join(', ')}</div></div>
+            <div class="tl-item ${p.progress>50?'done':''}"><div class="tl-date">Work In Progress</div><div class="tl-text">Est. cost: ₹${p.cost}L</div></div>
+            <div class="tl-item ${p.progress===100?'done':''}"><div class="tl-date">Expected Completion: ${p.dueDate}</div><div class="tl-text">Closure & verification</div></div>
+          </div>
+        </div>
+        <span class="badge-status ${stclass}">${p.status}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderRemarks(){
+  const el=document.getElementById('remark-list');
+  if(!el)return;
+  el.innerHTML=`
+    <div class="card"><h3>Existing Public Remarks</h3>
+      <div class="remark"><div class="author">Karthik Rajan — Contaminated Water Supply</div><div class="text">Water is still brownish near Gandhipuram 4th street. Please expedite!</div></div>
+      <div class="remark"><div class="author">Mohammed Irfan — Illegal Waste Dumping</div><div class="text">The waste pile near the school has been reduced, good progress by GreenEarth team.</div></div>
+      <div class="remark"><div class="author">Priya Suresh — Broken Road Infrastructure</div><div class="text">Potholes causing accidents near my children's school in RS Puram.</div></div>
+      <div class="remark"><div class="author">Lakshmi Devi — No Street Lighting</div><div class="text">Women feel unsafe walking at night — please install lights urgently!</div></div>
+    </div>
+  `;
+}
+
+function logProblem(){
+  const t=document.getElementById('prob-title').value;
+  const msg=document.getElementById('prob-msg');
+  if(!t){msg.style.color='var(--coral)';msg.textContent='Please enter a problem title.';return;}
+  msg.style.color='var(--green)';
+  msg.textContent='✅ Problem logged! Checking for duplicates in zone... Auto-merged with 1 similar report by RuralAid Society.';
+}
+
+function submitRemark(){
+  const t=document.getElementById('rem-text').value;
+  const msg=document.getElementById('rem-msg');
+  if(!t){msg.style.color='var(--coral)';msg.textContent='Please write your remark.';return;}
+  msg.style.color='var(--green)';
+  msg.textContent='✅ Remark submitted! NGO will be notified. Thank you for your feedback.';
+  document.getElementById('rem-text').value='';
+}
+
+// init map on admin-map tab for sidebar
+document.querySelector('#admin-sidebar [data-p="map"]').addEventListener('click',()=>{
+  if(!mapsInit['admin-map']){setTimeout(()=>{initMap('map',true);mapsInit['admin-map']=true;},200);}
+});
+
+// sidebar nav for public
+document.querySelectorAll('#public-screen .nav-item').forEach(item=>{
+  item.addEventListener('click',()=>{
+    document.querySelectorAll('#public-screen .nav-item').forEach(n=>n.classList.remove('active'));
+    item.classList.add('active');
+  });
+});
+</script>
+</body>
+</html>

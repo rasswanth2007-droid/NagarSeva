@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>NagarSeva — NGO & Public Welfare Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+<!-- LANDING -->
+<div id="landing">
+  <div class="brand">
+    <h1>NagarSeva</h1>
+    <p>NGO & Public Welfare Portal — Empowering Communities Together</p>
+  </div>
+  <div class="login-cards">
+    <div class="login-card" onclick="showLogin('admin')">
+      <div class="icon">🛡️</div>
+      <h3>Admin</h3>
+      <p>Full system access</p>
+    </div>
+    <div class="login-card" onclick="showLogin('ngo')">
+      <div class="icon">🌿</div>
+      <h3>NGO Login</h3>
+      <p>Register & manage surveys</p>
+    </div>
+    <div class="login-card" onclick="goPublicDirectly()">
+      <div class="icon">🙋</div>
+      <h3>Public Portal</h3>
+      <p>Track & give feedback (No Login Required)</p>
+    </div>
+  </div>
+</div>
+
+<!-- AUTH SCREEN -->
+<div id="auth-screen" class="screen" style="background:linear-gradient(135deg,#E1F5EE,#fff);align-items:center;justify-content:center;padding:2rem">
+  <div class="auth-box" id="auth-box">
+    <!-- dynamic -->
+  </div>
+</div>
+
+<!-- ADMIN SCREEN -->
+<div id="admin-screen" class="screen">
+  <div class="topnav">
+    <span class="logo">NagarSeva</span>
+    <span class="badge">ADMIN</span>
+    <button class="back-btn" onclick="goHome()">← Logout</button>
+  </div>
+  <div class="layout">
+    <div class="sidebar" id="admin-sidebar">
+      <div class="nav-item active" onclick="adminPage('dashboard')" data-p="dashboard">📊 Dashboard</div>
+      <div class="nav-item" onclick="adminPage('ngos')" data-p="ngos">🌿 NGOs</div>
+      <div class="nav-item" onclick="adminPage('problems')" data-p="problems">🔴 Problems</div>
+      <div class="nav-item" onclick="adminPage('map')" data-p="map">🗺️ Map View</div>
+      <div class="nav-item" onclick="adminPage('public')" data-p="public">🙋 Public Users</div>
+    </div>
+    <div class="content">
+      <!-- Dashboard -->
+      <div class="page active" id="admin-dashboard">
+        <div class="section-title">Admin Dashboard</div>
+        <div class="stats-grid">
+          <div class="stat-card"><div class="num">5</div><div class="lbl">Active NGOs</div></div>
+          <div class="stat-card"><div class="num">12</div><div class="lbl">Problems Logged</div></div>
+          <div class="stat-card"><div class="num">3</div><div class="lbl">Merged Issues</div></div>
+          <div class="stat-card"><div class="num">847</div><div class="lbl">Public Users</div></div>
+          <div class="stat-card"><div class="num">₹46L</div><div class="lbl">Est. Budget</div></div>
+        </div>
+        <div class="card">
+          <h3>🔴 Top Critical Problems (by Severity Rank)</h3>
+          <table>
+            <tr><th>#</th><th>Problem</th><th>Zone</th><th>NGO's Reporting</th><th>Severity</th><th>Status</th></tr>
+            <tr>
+              <td><span class="rank rank-1">1</span></td>
+              <td>Contaminated Water Supply</td><td>Zone A - Gandhipuram</td>
+              <td><span class="tag">GreenEarth</span><span class="tag">RuralAid</span></td>
+              <td><span class="badge-sev sev-critical">Critical</span></td>
+              <td><span class="badge-status status-active">Active</span></td>
+            </tr>
+            <tr>
+              <td><span class="rank rank-2">2</span></td>
+              <td>Broken Road Infrastructure</td><td>Zone B - RS Puram</td>
+              <td><span class="tag">UrbanCare</span></td>
+              <td><span class="badge-sev sev-high">High</span></td>
+              <td><span class="badge-status status-planning">Planning</span></td>
+            </tr>
+            <tr>
+              <td><span class="rank rank-3">3</span></td>
+              <td>Illegal Waste Dumping</td><td>Zone C - Saibaba Colony</td>
+              <td><span class="tag">GreenEarth</span><span class="tag">EcoMission</span><span class="tag">CivicHope</span></td>
+              <td><span class="badge-sev sev-high">High</span></td>
+              <td><span class="badge-status status-merged">Merged</span></td>
+            </tr>
+            <tr>
+              <td><span class="rank rank-n">4</span></td>
+              <td>Open Sewage Lines</td><td>Zone A - Singanallur</td>
+              <td><span class="tag">RuralAid</span></td>
+              <td><span class="badge-sev sev-medium">Medium</span></td>
+              <td><span class="badge-status status-planning">Planning</span></td>
+            </tr>
+            <tr>
+              <td><span class="rank rank-n">5</span></td>
+              <td>No Street Lighting</td><td>Zone D - Peelamedu</td>
+              <td><span class="tag">UrbanCare</span><span class="tag">CivicHope</span></td>
+              <td><span class="badge-sev sev-medium">Medium</span></td>
+              <td><span class="badge-status status-active">Active</span></td>
+            </tr>
+          </table>
+        </div>
+        <div class="card">
+          <h3>📈 NGO Activity Summary</h3>
+          <table>
+            <tr><th>NGO</th><th>Zone</th><th>Problems Taken</th><th>Budget (₹ L)</th><th>Staff</th><th>Completion %</th></tr>
+            <tr><td>GreenEarth Foundation</td><td>A,C</td><td>3</td><td>12</td><td>8</td><td><div class="progress-wrap"><div class="progress-bar progress-green" style="width:65%"></div></div></td></tr>
+            <tr><td>RuralAid Society</td><td>A,B</td><td>2</td><td>8</td><td>5</td><td><div class="progress-wrap"><div class="progress-bar progress-green" style="width:40%"></div></div></td></tr>
+            <tr><td>UrbanCare Trust</td><td>B,D</td><td>2</td><td>15</td><td>12</td><td><div class="progress-wrap"><div class="progress-bar progress-amber" style="width:20%"></div></div></td></tr>
+            <tr><td>EcoMission India</td><td>C</td><td>1</td><td>6</td><td>4</td><td><div class="progress-wrap"><div class="progress-bar progress-green" style="width:80%"></div></div></td></tr>
+            <tr><td>CivicHope Org</td><td>C,D</td><td>2</td><td>5</td><td>3</td><td><div class="progress-wrap"><div class="progress-bar progress-amber" style="width:30%"></div></div></td></tr>
+          </table>
+        </div>
+      </div>
+      <!-- NGOs Page -->
+      <div class="page" id="admin-ngos">
+        <div class="section-title">Registered NGOs</div>
+        <div id="admin-ngo-list"></div>
+      </div>
+      <!-- Problems Page -->
+      <div class="page" id="admin-problems">
+        <div class="section-title">All Problems — Ranked by Severity</div>
+        <div id="admin-problem-list"></div>
+      </div>
+      <!-- Map Page -->
+      <div class="page" id="admin-map">
+        <div class="section-title">NGO & Problem Locations</div>
+        <div class="map-toolbar">
+          <button class="map-filter active" onclick="toggleMapLayer('all',this)" id="filter-all">🗺️ All</button>
+          <button class="map-filter" onclick="toggleMapLayer('ngos',this)" id="filter-ngos">🌿 NGOs Only</button>
+          <button class="map-filter" onclick="toggleMapLayer('problems',this)" id="filter-problems">🔴 Problems Only</button>
+          <button class="map-filter" onclick="toggleMapLayer('critical',this)" id="filter-critical">🚨 Critical Only</button>
+          <button class="map-filter" onclick="toggleMapLayer('zones',this)" id="filter-zones">📍 Impact Zones</button>
+        </div>
+        <div style="position:relative">
+          <div id="map"></div>
+          <div class="map-legend" id="map-legend">
+            <h4>Map Legend</h4>
+            <div class="legend-item"><div class="legend-dot" style="background:#1D9E75"></div> NGO Office</div>
+            <div class="legend-item"><div class="legend-diamond" style="background:#A32D2D"></div> Critical Issue</div>
+            <div class="legend-item"><div class="legend-diamond" style="background:#BA7517"></div> High Severity</div>
+            <div class="legend-item"><div class="legend-diamond" style="background:#185FA5"></div> Medium Severity</div>
+            <div class="legend-item" style="margin-top:8px;padding-top:8px;border-top:1px solid #eee"><div style="width:14px;height:14px;border-radius:50%;background:rgba(163,45,45,0.15);border:2px solid rgba(163,45,45,0.3);flex-shrink:0"></div> Impact Radius</div>
+          </div>
+        </div>
+      </div>
+      <!-- Public Page -->
+      <div class="page" id="admin-public">
+        <div class="section-title">Public Users</div>
+        <div class="card">
+          <table>
+            <tr><th>Name</th><th>Email</th><th>Mobile</th><th>Zone</th><th>Remarks Given</th></tr>
+            <tr><td>Karthik Rajan</td><td>karthik@gmail.com</td><td>9876500001</td><td>Zone A</td><td>3</td></tr>
+            <tr><td>Priya Suresh</td><td>priya.s@yahoo.com</td><td>9876500002</td><td>Zone B</td><td>1</td></tr>
+            <tr><td>Mohammed Irfan</td><td>m.irfan@gmail.com</td><td>9876500003</td><td>Zone C</td><td>5</td></tr>
+            <tr><td>Lakshmi Devi</td><td>lakshmi.d@mail.com</td><td>9876500004</td><td>Zone A</td><td>2</td></tr>
+            <tr><td>Arun Kumar</td><td>arun.k@gmail.com</td><td>9876500005</td><td>Zone D</td><td>0</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- NGO SCREEN -->
+<div id="ngo-screen" class="screen">
+  <div class="topnav">
+    <span class="logo">NagarSeva</span>
+    <span class="badge" style="background:#EEEDFE;color:#534AB7">NGO</span>
+    <button class="back-btn" onclick="goHome()">← Logout</button>
+  </div>
+  <div class="layout">
+    <div class="sidebar" id="ngo-sidebar">
+      <div class="nav-item active" onclick="ngoPage('ngodash')" data-p="ngodash">📊 My Dashboard</div>
+      <div class="nav-item" onclick="ngoPage('survey')" data-p="survey">📋 Log Problem</div>
+      <div class="nav-item" onclick="ngoPage('zone-probs')" data-p="zone-probs">🗂️ Zone Problems</div>
+      <div class="nav-item" onclick="ngoPage('ngomap')" data-p="ngomap">🗺️ Map</div>
+      <div class="nav-item" onclick="ngoPage('manpower')" data-p="manpower">👥 My Team</div>
+    </div>
+    <div class="content">
+      <div class="page active" id="ngo-ngodash">
+        <div class="section-title">GreenEarth Foundation — Dashboard</div>
+        <div class="stats-grid">
+          <div class="stat-card"><div class="num">3</div><div class="lbl">Problems Assigned</div></div>
+          <div class="stat-card"><div class="num">8</div><div class="lbl">Staff Members</div></div>
+          <div class="stat-card"><div class="num">₹12L</div><div class="lbl">Budget</div></div>
+          <div class="stat-card"><div class="num">65%</div><div class="lbl">Avg. Completion</div></div>
+        </div>
+        <div class="card">
+          <h3>Assigned Problems & Progress</h3>
+          <div class="problem-card">
+            <div><span class="rank rank-1">1</span></div>
+            <div class="meta">
+              <div class="title">Contaminated Water Supply <span class="badge-sev sev-critical">Critical</span></div>
+              <div class="sub">Zone A - Gandhipuram &nbsp;|&nbsp; Est. ₹4.5L &nbsp;|&nbsp; Due: 15 Jun 2025</div>
+              <div class="progress-wrap" style="margin-top:8px"><div class="progress-bar progress-green" style="width:65%"></div></div>
+              <div style="font-size:0.78rem;color:var(--gray);margin-top:3px">65% complete</div>
+            </div>
+            <div class="actions"><span class="badge-status status-active">Active</span></div>
+          </div>
+          <div class="problem-card">
+            <div><span class="rank rank-3">3</span></div>
+            <div class="meta">
+              <div class="title">Illegal Waste Dumping <span class="badge-sev sev-high">High</span></div>
+              <div class="sub">Zone C - Saibaba Colony &nbsp;|&nbsp; Est. ₹2.1L &nbsp;|&nbsp; Due: 1 Jul 2025</div>
+              <div class="progress-wrap" style="margin-top:8px"><div class="progress-bar progress-amber" style="width:30%"></div></div>
+              <div style="font-size:0.78rem;color:var(--gray);margin-top:3px">30% complete (merged issue)</div>
+            </div>
+            <div class="actions"><span class="badge-status status-merged">Merged</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>💬 Recent Public Remarks</h3>
+          <div class="remark"><div class="author">Karthik Rajan — Zone A</div><div class="text">Water is still brownish near Gandhipuram 4th street. Please expedite!</div></div>
+          <div class="remark"><div class="author">Mohammed Irfan — Zone C</div><div class="text">The waste pile near the school has been reduced, good progress by GreenEarth team.</div></div>
+        </div>
+      </div>
+      <!-- Log Problem -->
+      <div class="page" id="ngo-survey">
+        <div class="section-title">Log a New Problem</div>
+        <div class="card">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+            <div class="form-group">
+              <label>Problem Title</label>
+              <input type="text" id="prob-title" placeholder="e.g. Broken Road"/>
+            </div>
+            <div class="form-group">
+              <label>Zone / Area</label>
+              <select id="prob-zone">
+                <option>Zone A - Gandhipuram</option>
+                <option>Zone B - RS Puram</option>
+                <option>Zone C - Saibaba Colony</option>
+                <option>Zone D - Peelamedu</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Severity</label>
+              <select id="prob-sev">
+                <option>Critical</option>
+                <option>High</option>
+                <option>Medium</option>
+                <option>Low</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Estimated Cost (₹ Lakhs)</label>
+              <input type="number" id="prob-cost" placeholder="e.g. 3.5"/>
+            </div>
+            <div class="form-group">
+              <label>Tentative Completion Date</label>
+              <input type="date" id="prob-date"/>
+            </div>
+            <div class="form-group">
+              <label>Reported By (Staff)</label>
+              <select id="prob-staff">
+                <option>Anitha Ramesh</option>
+                <option>Suresh Babu</option>
+                <option>Kavitha M</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Problem Description</label>
+            <textarea rows="3" placeholder="Describe the issue in detail..."></textarea>
+          </div>
+          <button class="btn btn-primary" onclick="logProblem()">Submit Problem Report</button>
+          <div id="prob-msg" style="margin-top:0.75rem;font-size:0.88rem;color:var(--green)"></div>
+        </div>
+      </div>
+      <!-- Zone Problems -->
+      <div class="page" id="ngo-zone-probs">
+        <div class="section-title">Zone Problems — All NGOs</div>
+        <div class="card" style="background:var(--green-light);border-color:#b0d8c8">
+          <p style="font-size:0.88rem;color:var(--green-dark)">🔔 Problems reported by <strong>2+ staff members</strong> across NGOs are automatically merged. Select problems based on your NGO's capacity.</p>
+        </div>
+        <div id="zone-prob-list"></div>
+      </div>
+      <!-- NGO Map -->
+      <div class="page" id="ngo-ngomap">
+        <div class="section-title">Survey Area Map</div>
+        <div style="position:relative">
+          <div id="ngo-map"></div>
+          <div class="map-legend">
+            <h4>Survey Map</h4>
+            <div class="legend-item"><div class="legend-dot" style="background:#1D9E75"></div> NGO Office</div>
+            <div class="legend-item"><div class="legend-diamond" style="background:#A32D2D"></div> Critical</div>
+            <div class="legend-item"><div class="legend-diamond" style="background:#BA7517"></div> High</div>
+            <div class="legend-item"><div class="legend-diamond" style="background:#185FA5"></div> Medium</div>
+          </div>
+        </div>
+      </div>
+      <!-- Manpower -->
+      <div class="page" id="ngo-manpower">
+        <div class="section-title">Team Members</div>
+        <div class="card">
+          <table>
+            <tr><th>Photo</th><th>Name</th><th>Role</th><th>Mobile</th><th>Email</th></tr>
+            <tr>
+              <td><div style="width:36px;height:36px;border-radius:50%;background:var(--green-light);color:var(--green-dark);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.85rem">AR</div></td>
+              <td>Anitha Ramesh</td><td>Field Coordinator</td><td>9843100001</td><td>anitha@greenearth.org</td>
+            </tr>
+            <tr>
+              <td><div style="width:36px;height:36px;border-radius:50%;background:#EEEDFE;color:#534AB7;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.85rem">SB</div></td>
+              <td>Suresh Babu</td><td>Survey Officer</td><td>9843100002</td><td>suresh@greenearth.org</td>
+            </tr>
+            <tr>
+              <td><div style="width:36px;height:36px;border-radius:50%;background:#FAEEDA;color:#BA7517;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.85rem">KM</div></td>
+              <td>Kavitha M</td><td>Data Analyst</td><td>9843100003</td><td>kavitha@greenearth.org</td>
+            </tr>
+            <tr>
+              <td><div style="width:36px;height:36px;border-radius:50%;background:var(--coral-light);color:var(--coral);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.85rem">RP</div></td>
+              <td>Ramesh Pillai</td><td>Field Worker</td><td>9843100004</td><td>ramesh@greenearth.org</td>
+            </tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PUBLIC SCREEN -->
+<div id="public-screen" class="screen">
+  <div class="topnav">
+    <span class="logo">NagarSeva</span>
+    <span class="badge" style="background:#E6F1FB;color:#185FA5">PUBLIC</span>
+    <button class="back-btn" onclick="goHome()">← Logout</button>
+  </div>
+  <div class="layout">
+    <div class="sidebar">
+      <div class="nav-item active" onclick="pubPage('pubtrack')" data-p="pubtrack">📍 Track Problems</div>
+      <div class="nav-item" onclick="pubPage('pubremark')" data-p="pubremark">💬 Give Remarks</div>
+      <div class="nav-item" onclick="pubPage('pubmap')" data-p="pubmap">🗺️ Map View</div>
+    </div>
+    <div class="content">
+      <!-- Track -->
+      <div class="page active" id="public-pubtrack">
+        <div class="section-title">Problem Tracker — Your Area</div>
+        <div class="card" style="background:#E6F1FB;border-color:#b5d4f4">
+          <p style="font-size:0.88rem;color:#185FA5">Logged in as: <strong>Karthik Rajan</strong> — Zone A, Coimbatore</p>
+        </div>
+        <div id="pub-prob-list"></div>
+      </div>
+      <!-- Remarks -->
+      <div class="page" id="public-pubremark">
+        <div class="section-title">Give Feedback to NGOs</div>
+        <div id="remark-list"></div>
+        <div class="card">
+          <h3>Post a New Remark</h3>
+          <div class="form-group">
+            <label>Select Problem</label>
+            <select id="rem-prob">
+              <option>Contaminated Water Supply</option>
+              <option>Illegal Waste Dumping</option>
+              <option>Broken Road Infrastructure</option>
+              <option>No Street Lighting</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Rating</label>
+            <select id="rem-rating">
+              <option>⭐⭐⭐⭐⭐ Excellent</option>
+              <option>⭐⭐⭐⭐ Good</option>
+              <option>⭐⭐⭐ Average</option>
+              <option>⭐⭐ Poor</option>
+              <option>⭐ Very Poor</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Your Remark</label>
+            <textarea rows="3" id="rem-text" placeholder="Share your feedback..."></textarea>
+          </div>
+          <button class="btn btn-primary" onclick="submitRemark()">Submit Remark</button>
+          <div id="rem-msg" style="margin-top:0.75rem;font-size:0.88rem;color:var(--green)"></div>
+        </div>
+      </div>
+      <!-- Public Map -->
+      <div class="page" id="public-pubmap">
+        <div class="section-title">NGO Activity Map — Your Area</div>
+        <div class="card" style="background:#E6F1FB;border-color:#b5d4f4;margin-bottom:12px">
+          <p style="font-size:0.85rem;color:#185FA5">📍 Showing welfare activities near <strong>Zone A, Coimbatore</strong>. Click markers for details.</p>
+        </div>
+        <div style="position:relative">
+          <div id="pub-map"></div>
+          <div class="map-legend">
+            <h4>Activity Map</h4>
+            <div class="legend-item"><div class="legend-dot" style="background:#1D9E75"></div> NGO Location</div>
+            <div class="legend-item"><div class="legend-diamond" style="background:#A32D2D"></div> Critical</div>
+            <div class="legend-item"><div class="legend-diamond" style="background:#BA7517"></div> High</div>
+            <div class="legend-item"><div class="legend-diamond" style="background:#185FA5"></div> Medium</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
